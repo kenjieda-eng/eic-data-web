@@ -44,6 +44,7 @@ export const INSIGHT_GROUPS: InsightGroup[] = [
       "fuel-cost-decomp",
       "jepx-tokyo-monthly-regression",
       "forecast-error-baseline-jepx",
+      "jepx-30yen-days-2026-autumn",
     ],
   },
   {
