@@ -26,7 +26,8 @@ export default function InsightStructuredData() {
     "@type": "Article",
     headline: insight.title,
     description: insight.lede,
-    datePublished: insight.updated,
+    // 2026-12-01: 以前は updated を入れていたため、書き直すたびに公開日が後ろへずれていた
+    datePublished: insight.published ?? insight.updated,
     dateModified: insight.updated,
     author: {
       "@type": "Organization",
