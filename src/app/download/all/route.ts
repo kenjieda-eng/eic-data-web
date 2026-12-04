@@ -71,7 +71,7 @@ function buildManifest(indicators: Indicator[]): string {
 function buildReadme(catalog: { indicator_count: number; generated_at: string; schema: string }): string {
   return `# EIC Data — All Series Bundle
 
-毎朝 8:00 JST 自動更新の catalog メタデータ + 全 ${catalog.indicator_count} 系列の CSV (date, value) を 1 ZIP にまとめたバンドルです。
+毎朝自動更新（予定は 8:17 JST）の catalog メタデータ + 全 ${catalog.indicator_count} 系列の CSV (date, value) を 1 ZIP にまとめたバンドルです。
 
 ## 含まれるファイル
 
@@ -102,7 +102,7 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 一般社団法人�
 
 ## 自動更新
 
-毎平日朝 8:00 JST に eic-data-pipeline (GitHub Actions) で自動更新、ZIP は ISR 24 時間で再生成。
+毎朝（予定は 8:17 JST）eic-data-pipeline (GitHub Actions) で自動更新、ZIP は ISR 24 時間で再生成。
 朝刊サマリーは <https://data.eic-jp.org/today> で 5 系列横断の解説付きで公開中。
 `;
 }
