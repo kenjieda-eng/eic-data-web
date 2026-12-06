@@ -265,12 +265,12 @@ export const INSIGHTS: Insight[] = [
   },
   {
     slug: "thermal-fuel-cost-decomp",
-    title: "火力 × LNG 燃料コスト要因分解：Phase 2-A delivery の象徴",
-    lede: "火力発電量 × LNG ドル建て CIF を加法 3 要因分解。基準月 2021-04 で燃料コスト増の 85-90% は燃料価格要因",
+    title: "火力 × LNG 燃料コストの要因分解：2022 年の増加は 96% が価格によるもの",
+    lede: "火力発電量 × LNG ドル建て価格を 3 要因に分解。年で比べると 2021 → 2022 年の +73% の 96% は価格。2025 年は価格 +11% を発電量 −8% が打ち消し、2021 年とほぼ同じ",
     tags: ["電力", "燃料", "LNG", "火力", "要因分解"],
     sources: ["METI 電力調査統計", "World Bank Pink Sheet"],
     published: "2026-05-07",
-    updated: "2026-05-07",
+    updated: "2026-12-06",
   },
   {
     slug: "precip-9-region-heatmap",
@@ -427,12 +427,12 @@ export const INSIGHTS: Insight[] = [
   },
   {
     slug: "geothermal-vs-volcanic-temp",
-    title: "地熱発電 × 火山地帯気温偏差：日本固有のベースロード電源とその気象独立性",
-    lede: "地熱発電量と東北気温 (火山地帯代理) の月次相関を検証。地熱は設備利用率 70-80% で気象相関 r ≈ 0、太陽光 (+0.85) ・風力 (+0.65〜+0.75) との対照で再エネ多様化の価値を構造的に説明",
+    title: "地熱発電 × 東北（仙台）の気温：冬に多く夏に少なく、気温の振れの影響は全体では小さい",
+    lede: "地熱は 2017〜2025 年の平均で 1 月 190 GWh・7 月 150 GWh と季節の形があり、仙台の気温とそのままでは −0.59（125 か月）。季節を除いた平年からのずれどうしでは −0.06",
     tags: ["電力", "再エネ", "地熱", "ベースロード", "気象独立性", "東北"],
     sources: ["METI 電力調査統計", "気象庁 日次気温"],
     published: "2026-05-15",
-    updated: "2026-05-15",
+    updated: "2026-12-06",
   },
   // Insight #48 eu-ets-vs-yen-lng は 2026-05-27 に draft 退避 (Phase 2 batch 2 remediation)。
   // catalog の eu-ets-eua-monthly 未着地のためチャートが描画できず、公開 Insight
@@ -466,12 +466,12 @@ export const INSIGHTS: Insight[] = [
   },
   {
     slug: "iron-ore-vs-thermal-power",
-    title: "鉄鉱石 × 火力発電：鉄鋼業を介した「資源価格 → 国内電力需要」の隠れた連動",
-    lede: "鉄鉱石価格 (Pink Sheet、月次、$/dmt) と火力発電量 (meti-gen-thermal、月次、GWh) の関係を可視化。世界第 3 位の鉄鋼生産国・日本における鉄鋼業電力需要 (年 35 TWh、全体の 4%) を介した間接因果、ラグ 6 ヶ月で月次相関 r=-0.30〜-0.45 (弱-中程度負相関)",
+    title: "鉄鉱石 × 火力発電：「鉄鉱石高 → 減産 → 火力減」の連動は見えない",
+    lede: "鉄鉱石価格と日本の火力発電量（125 か月）。水準どうしは −0.17〜−0.35 だが別々の長い流れの重なりで、前年同月比どうしでは仮説の向き（数か月遅れて負）の関係は見えない",
     tags: ["燃料", "電力", "国際", "鉄鋼", "資源", "鉄鉱石", "火力"],
-    sources: ["World Bank Pink Sheet", "METI 電力調査統計", "日本鉄鋼連盟"],
+    sources: ["World Bank Pink Sheet", "METI 電力調査統計", "経済産業省 鉱工業指数 (e-Stat)"],
     published: "2026-05-16",
-    updated: "2026-05-16",
+    updated: "2026-12-06",
   },
   {
     slug: "hokkaido-heating-vs-snow",
