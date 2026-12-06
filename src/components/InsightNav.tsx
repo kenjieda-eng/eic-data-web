@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getInsightNeighbors } from "@/lib/insight-facets";
-import NewsletterSubscribeBox from "./NewsletterSubscribeBox";
 
 /**
  * 前後 Insight ナビ (Phase C Day 1 で確立)
@@ -59,12 +58,6 @@ export default function InsightNav() {
       )}
     </nav>
     )}
-    <NewsletterSubscribeBox
-      utmSource="insight-footer"
-      utmCampaign={`insight-${slug}`}
-      heading="続報を月刊で受け取る"
-      subtext="EIC Data の Insight 新着・JEPX 月間サマリー・データの追加と訂正を、毎月第 1 土曜の朝にお届けします。"
-    />
     </>
   );
 }
