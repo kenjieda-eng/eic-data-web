@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ChartLine from "@/components/ChartLine";
 import Container from "@/components/Container";
-import NewsletterSubscribeBox from "@/components/NewsletterSubscribeBox";
 import { fetchCatalog } from "@/lib/catalog";
 import { INSIGHTS } from "@/lib/insights";
 
@@ -158,11 +157,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <NewsletterSubscribeBox
-        utmSource="top-hero"
-        heading="EIC Data 月刊ニュースレター"
-        subtext="毎月第 1 土曜の朝、今月の Insight・JEPX 月間サマリー・データの追加と訂正・用語集の新項目をお届けします。"
-      />
     </Container>
   );
 }
