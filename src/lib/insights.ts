@@ -13,12 +13,12 @@ export interface Insight {
 export const INSIGHTS: Insight[] = [
   {
     slug: "temp-vs-price",
-    title: "気温 × 電力価格：東京 15 年史",
-    lede: "JMA 日平均気温と JEPX 東京エリア卸電力価格の 15 年相関",
+    title: "気温 × 電力価格（東京）：暑い日・寒い日ほど高いが、年ごとの価格水準の違いのほうが大きい",
+    lede: "同じ年の中では 18℃ から離れた日ほど JEPX 東京は高い（2013〜2025 年の年ごとの相関 +0.16〜+0.57）。ただし年平均は 2020 年 7.07 円〜2022 年 26.08 円と大きく動き、2026 年は 4 月以降、気温と関係なく上昇",
     tags: ["電力", "気象", "東京"],
-    sources: ["JEPX スポット市場", "気象庁 日次気温"],
+    sources: ["JEPX スポット市場", "気象庁 日次気温", "World Bank Pink Sheet"],
     published: "2026-05-02",
-    updated: "2026-05-02",
+    updated: "2026-12-09",
   },
   {
     slug: "temp-min-hokkaido-vs-price",
