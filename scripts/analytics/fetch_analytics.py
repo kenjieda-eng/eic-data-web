@@ -10,8 +10,11 @@ EIC Data（data.eic-jp.org）の GA4 と Search Console の数字を、読み取
     GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account",...}   （鍵の中身を 1 行で。どちらか一方）
     ANALYTICS_OUT_DIR=（省略可。既定は eic-data/_analytics。リポの外）
 - 出力はリポの外（既定 eic-data/_analytics/）。リポは公開なので、アクセスの数字はリポに入れない。
-    latest/*.csv          最新の取得結果（毎回丸ごと入れ替え。失敗した取得元の CSV は残さない）
-    history/YYYY-MM-DD/   その日の取得結果の写し（その回に取れたものだけ）
+    latest/*.csv          最新の取得結果（ファイルごとに置き換え。失敗した取得元の CSV は消す）
+    history/YYYY-MM-DD/   その日の取得結果の写し（その回に取れたものを上書き）
+    _run_tmp/             1 回分の作業用（フォルダは消さず、中のファイルだけ入れ替える）
+  ★ フォルダは消さない: OneDrive は同期するフォルダに読み取り専用の属性を付けるため、Windows ではフォルダの削除が
+    失敗する（2026-12-18 に CC が確認）。ファイルの置き換え（os.replace）とファイルの削除だけで済ませる。
     run_log.csv           実行の記録（成否・行数。鍵や設定の誤りで止まった回も残す）
   CSV は UTF-8（BOM 付き）。Excel でダブルクリックしても文字化けしない。
   行数の上限は設けず、API のページ送りで全部取る（念のため 1 表 50,000 行で打ち切り、打ち切ったら run_log に書く）。
@@ -26,6 +29,7 @@ import datetime as dt
 import json
 import os
 import shutil
+import stat
 import sys
 from pathlib import Path
 
@@ -78,6 +82,27 @@ def credentials(env: dict[str, str]):  # 鍵が無ければ SystemExit
         return service_account.Credentials.from_service_account_file(
             env["GOOGLE_APPLICATION_CREDENTIALS"], scopes=SCOPES)
     raise SystemExit("NG: .env.local に GOOGLE_APPLICATION_CREDENTIALS か GOOGLE_SERVICE_ACCOUNT_JSON がない")
+
+
+def _force_rmtree(path: Path) -> None:
+    """読み取り専用の属性を外しながら消す（OneDrive のフォルダ用）。失敗しても止めない。"""
+    def on_err(func, p, *_):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=on_err)
+    else:
+        shutil.rmtree(path, onerror=on_err)
+
+
+def cleanup_legacy(out_root: Path) -> None:
+    """2026-12-18 までの版が残した作業フォルダ（_latest_old、_run_tmp_<日時>）を片付ける。"""
+    for p in list(out_root.glob("_latest_old*")) + list(out_root.glob("_run_tmp_*")):
+        if p.is_dir():
+            _force_rmtree(p)
 
 
 def write_csv(path: Path, header: list[str], rows: list[list]) -> int:
@@ -195,10 +220,14 @@ def main() -> int:
         ok = False
     out_root = Path(env.get("ANALYTICS_OUT_DIR") or DEFAULT_OUT)
     out_root.mkdir(parents=True, exist_ok=True)
+    cleanup_legacy(out_root)
     tmp = out_root / "_run_tmp"
-    if tmp.exists():
-        shutil.rmtree(tmp)
-    tmp.mkdir()
+    tmp.mkdir(exist_ok=True)
+    for p in tmp.glob("*.csv"):
+        try:
+            p.unlink()
+        except OSError:
+            pass
 
     creds = None
     if ok:
@@ -230,22 +259,49 @@ def main() -> int:
         results.append("打ち切り: " + ", ".join(TRUNCATED))
 
     stamp = dt.datetime.now(JST)
-    latest = out_root / "latest"
-    if latest.exists():
-        shutil.rmtree(latest)
-    tmp.rename(latest)            # 失敗した取得元の古い CSV は残らない
-    if any(latest.iterdir()):
+    produced = sorted(tmp.glob("*.csv"))
+    # history: その日のフォルダにファイルを上書きで写す（フォルダは消さない）
+    if produced:
         hist = out_root / "history" / stamp.strftime("%Y-%m-%d")
-        if hist.exists():
-            shutil.rmtree(hist)
-        shutil.copytree(latest, hist)
+        hist.mkdir(parents=True, exist_ok=True)
+        for p in produced:
+            try:
+                shutil.copyfile(p, hist / p.name)
+            except OSError as e:
+                results.append(f"history {p.name}: NG {type(e).__name__}（Excel などで開いていないか）")
+                ok = False
+    # latest: ファイルごとに os.replace で置き換える。開かれていて置き換えられないファイルは古いまま残し、NG を記録する
+    latest = out_root / "latest"
+    latest.mkdir(exist_ok=True)
+    names = {p.name for p in produced}
+    for p in produced:
+        try:
+            os.replace(p, latest / p.name)
+        except OSError as e:
+            results.append(f"latest {p.name}: NG {type(e).__name__}（Excel などで開いていないか。古いまま）")
+            ok = False
+    # 今回取れなかった表の古い CSV は latest から消す（古い数字を新しいものと取り違えないため）
+    for p in latest.glob("*.csv"):
+        if p.name not in names:
+            try:
+                p.unlink()
+            except OSError as e:
+                results.append(f"latest {p.name}: 古い CSV を消せない {type(e).__name__}")
+                ok = False
     log = out_root / "run_log.csv"
     new = not log.exists()
-    with log.open("a", encoding="utf-8-sig" if new else "utf-8", newline="") as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(["run_at_jst", "ok", "result"])
-        w.writerow([stamp.strftime("%Y-%m-%d %H:%M"), "OK" if ok else "NG", " / ".join(results)])
+    try:
+        with log.open("a", encoding="utf-8-sig" if new else "utf-8", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["run_at_jst", "ok", "result"])
+            w.writerow([stamp.strftime("%Y-%m-%d %H:%M"), "OK" if ok else "NG", " / ".join(results)])
+    except OSError as e:  # run_log.csv 自体を Excel が開いている
+        side = out_root / f"run_log_{stamp.strftime('%Y%m%d_%H%M')}.csv"
+        with side.open("w", encoding="utf-8-sig", newline="") as f:
+            csv.writer(f).writerow([stamp.strftime("%Y-%m-%d %H:%M"), "OK" if ok else "NG",
+                                    " / ".join(results) + f" / run_log: NG {type(e).__name__}"])
+        ok = False
 
     print("\n".join(results))
     print(f"出力: {out_root}")
