@@ -1001,6 +1001,15 @@ export const INSIGHTS: Insight[] = [
     published: "2026-12-01",
     updated: "2026-12-01",
   },
+  {
+    slug: "kyushu-area-price-2026",
+    title: "九州エリアプライス 2026 年：昼と夕方の値差が 1.5 倍に",
+    lede: "2026 年（1/1〜12/24）の JEPX 九州エリアプライスは平均 13.35 円/kWh で、9 エリアで 2 番目に安い。一方、1 日の高い 4 時間と安い 4 時間の差は平均 14.75 円で、前年同期の 10.02 円の 1.5 倍に。広がったのは夕方の高値で、安い 4 時間の上がり幅は 1 円未満。",
+    tags: ["電力", "JEPX", "九州", "太陽光", "連系線"],
+    sources: ["JEPX スポット市場"],
+    published: "2026-12-23",
+    updated: "2026-12-23",
+  },
 ];
 
 export function getInsightBySlug(slug: string): Insight | undefined {
