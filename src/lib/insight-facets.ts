@@ -157,6 +157,7 @@ export const INSIGHT_RENDERER_MAP: Record<string, InsightRenderer> = {
   "how-to-read-grid-capacity": "ChartLine",
   "balancing-shortage-rate": "ChartLine",
   "jepx-30yen-days-2026-autumn": "ChartLine",
+  "kyushu-area-price-2026": "ChartLine",
 };
 
 /** slug → renderer (静的マップ参照、未定義は ChartLine フォールバック) */
