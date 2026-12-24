@@ -158,9 +158,9 @@ function lastTwoYears(points: SeriesPoint[]): { fy2024: number | null; fy2025: n
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = "需給調整市場 (EPRX) — 6 商品の落札単価と JEPX 連動 | EIC Data";
+  const title = "需給調整市場 (EPRX) の取引実績と価格推移 — 6 商品の落札単価 | EIC Data";
   const description =
-    "電力需給調整力取引所 (EPRX) の年次取りまとめより、需給調整市場 6 商品 (一次・二次①②・三次①②・複合) の年間平均落札単価を可視化。JEPX (kWh 価値)・容量市場 (kW 価値の長期確保) と並ぶ日本電力 3 大市場のうち、本ページは「即時調整力」を担う第 3 市場を扱う。";
+    "電力需給調整力取引所 (EPRX) が公表する取引実績から、需給調整市場 6 商品 (一次・二次①②・三次①②・複合) の年間平均落札単価と不足率の推移をまとめた。JEPX (kWh 価値)・容量市場 (kW 価値) と並ぶ 3 つ目の市場で、周波数と需給を整える「すぐ出せる調整力」を取引する。";
   return {
     title,
     description,
