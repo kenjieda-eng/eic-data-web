@@ -27,6 +27,8 @@ export interface ChartLineProps {
   unit?: string;
   color?: string;
   showZoom?: boolean;
+  /** 初期表示の開始日（YYYY-MM-DD）。スライダーで全期間に戻せる。showZoom=false のときは、この日以降だけを描く */
+  startDate?: string;
 }
 
 export default function ChartLine({
@@ -35,6 +37,7 @@ export default function ChartLine({
   unit,
   color = "#047857",
   showZoom = true,
+  startDate,
 }: ChartLineProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -74,6 +77,7 @@ export default function ChartLine({
     const displayUnit = unit ?? meta.unit;
     const data = points
       .filter((p) => p.value !== null)
+      .filter((p) => showZoom || !startDate || p.date >= startDate)
       .map((p) => [p.date, p.value as number]);
 
     chartRef.current.setOption(
@@ -103,7 +107,14 @@ export default function ChartLine({
           splitLine: { lineStyle: { color: "#e2e8f0" } },
         },
         dataZoom: showZoom
-          ? [{ type: "slider", height: 24, bottom: 8 }]
+          ? [
+              {
+                type: "slider",
+                height: 24,
+                bottom: 8,
+                ...(startDate ? { startValue: startDate } : {}),
+              },
+            ]
           : [],
         series: [
           {
@@ -123,7 +134,7 @@ export default function ChartLine({
     const handleResize = () => chartRef.current?.resize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [points, meta, color, showZoom, unit]);
+  }, [points, meta, color, showZoom, unit, startDate]);
 
   useEffect(() => {
     return () => {

@@ -48,3 +48,7 @@ next-env.d.ts
 
 # integration test artifacts (一時的な実行結果、コミット不要)
 /scripts/integration-test-urls-result.json
+
+# Python のキャッシュ（scripts/ の Python を動かすとできる）
+__pycache__/
+*.py[cod]
