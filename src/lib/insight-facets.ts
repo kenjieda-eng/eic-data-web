@@ -159,6 +159,7 @@ export const INSIGHT_RENDERER_MAP: Record<string, InsightRenderer> = {
   "jepx-30yen-days-2026-autumn": "ChartLine",
   "kyushu-area-price-2026": "ChartLine",
   "nonfossil-cert-prices-2026": "ChartLine",
+  "balancing-price-trend-2024-2026": "ChartLine",
 };
 
 /** slug → renderer (静的マップ参照、未定義は ChartLine フォールバック) */
