@@ -200,6 +200,8 @@ export function extractConstArrayIds(source: string, constName: string): string[
 const SCANNED_CONSTS: { file: string; constName: string; min: number }[] = [
   // TOP ページの主要指標 12 系列（/catalog/<id> へのリンクとスパークラインを描く）
   { file: "app/page.tsx", constName: "KEY_INDICATORS", min: 12 },
+  // 英語ページ /en の主要系列表 12 系列（英語名つきで /catalog/<id> へリンク）
+  { file: "app/en/page.tsx", constName: "KEY_SERIES", min: 12 },
   // 需給調整市場ページ: 6 商品 × (約定価格 / 不足率)
   { file: "app/markets/balancing/page.tsx", constName: "PRODUCT_IDS", min: 6 },
   { file: "app/markets/balancing/page.tsx", constName: "SHORTAGE_IDS", min: 6 },

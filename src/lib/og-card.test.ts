@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   catalogCard,
+  defaultCard,
   ellipsize,
   glossaryCard,
   insightCard,
@@ -99,6 +100,13 @@ describe("pageCard", () => {
     expect(c?.title).toBe("電力市場を学ぶ — 教材14本の読み順ガイド");
     expect(c?.meta).toBe("5 章・教材 14 本 ／ CC BY 4.0");
   });
+  it("returns the English card for en (no Japanese text)", () => {
+    const c = pageCard("en");
+    expect(c).not.toBeNull();
+    expect(c?.title).toBe("Japan power market data, free and citable");
+    const all = `${c?.badge} ${c?.title} ${c?.body} ${c?.meta}`;
+    expect(all).not.toMatch(/[\u3040-\u30ff\u3400-\u9fff]/);
+  });
   it("returns null for unregistered ids (route → 404)", () => {
     expect(pageCard("not-registered")).toBeNull();
     expect(pageCard("")).toBeNull();
@@ -106,6 +114,15 @@ describe("pageCard", () => {
   it("is not fooled by Object.prototype keys", () => {
     expect(pageCard("constructor")).toBeNull();
     expect(pageCard("toString")).toBeNull();
+  });
+});
+
+describe("defaultCard", () => {
+  it("does not hardcode counts that go stale (series / articles / terms)", () => {
+    const c = defaultCard("home");
+    expect(c.body).not.toMatch(/\d+\s*(系列|本|項目)/);
+    expect(c.meta).toBe("data.eic-jp.org");
+    expect(defaultCard("methodology").meta).toBe("data.eic-jp.org/methodology");
   });
 });
 

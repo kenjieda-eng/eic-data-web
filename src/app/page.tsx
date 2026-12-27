@@ -6,12 +6,15 @@ import { fetchCatalog } from "@/lib/catalog";
 import { INSIGHTS } from "@/lib/insights";
 
 // 英語版パイロット (D-019): layout の generateMetadata とマージされ、
-// hreflang alternate (en → /en) のみ追加する。title 等 他フィールドは layout を継承。
+// canonical と hreflang alternate のみ足す。title 等 他フィールドは layout を継承。
+// hreflang は自己参照（ja → /）と英語ページ（en → /en）を対で出し、
+// 日本語・英語以外の読者向けの x-default は英語ページにする（2026-12、/en 側と同じ組）。
 // なお alternates はページ側の値が layout 側を丸ごと置き換えるため、
 // layout に足した RSS 自動発見 (types) をここでも明示しないと TOP から消える。
 export const metadata: Metadata = {
   alternates: {
-    languages: { en: "/en" },
+    canonical: "/",
+    languages: { ja: "/", en: "/en", "x-default": "/en" },
     types: { "application/rss+xml": "/feed.xml" },
   },
 };
