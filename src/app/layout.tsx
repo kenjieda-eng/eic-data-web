@@ -31,6 +31,9 @@ const notoSansJp = Noto_Sans_JP({
 // 全16の href・ラベルは据え置き（群で文脈を与えるだけ）。MobileNav も同じ構造を消費する。
 const NAV_HOME = { href: "/", label: "TOP" };
 const NAV_SEARCH = { href: "/search", label: "検索" };
+// 英語ページの入口（2026-12）。日本語の群見出しを読めない海外の読者が見つけられるよう、
+// ドロップダウンに入れずヘッダーに常時出す（PC はナビの右端、モバイルは ☰ の左）。
+const NAV_EN = { href: "/en", label: "English" };
 
 const NAV_GROUPS = [
   {
@@ -223,12 +226,32 @@ gtag('config', '${GA_MEASUREMENT_ID}', {
               <Link href={NAV_SEARCH.href} className={NAV_LINK_CLASS}>
                 {NAV_SEARCH.label}
               </Link>
+              <Link
+                href={NAV_EN.href}
+                lang="en"
+                hrefLang="en"
+                className={NAV_LINK_CLASS}
+              >
+                {NAV_EN.label}
+              </Link>
             </nav>
-            <MobileNav
-              home={NAV_HOME}
-              groups={NAV_GROUPS}
-              search={NAV_SEARCH}
-            />
+            {/* モバイル: メニューを開かなくても英語ページへ行けるよう ☰ の左に置く。
+                この div は position を持たないので、MobileNav のパネルは従来どおり header 基準で開く。 */}
+            <div className="flex items-center gap-3 md:hidden">
+              <Link
+                href={NAV_EN.href}
+                lang="en"
+                hrefLang="en"
+                className={`text-sm ${NAV_LINK_CLASS}`}
+              >
+                {NAV_EN.label}
+              </Link>
+              <MobileNav
+                home={NAV_HOME}
+                groups={NAV_GROUPS}
+                search={NAV_SEARCH}
+              />
+            </div>
             {/* ナビ <details> の挙動（外側クリックで閉じる / 同時に1つだけ）を後付け。描画は null。 */}
             <NavDropdownBehavior />
           </div>

@@ -62,12 +62,14 @@ export function glossaryCard(term: { name: string; slug: string; description: st
  * default タイプ: TOP / メタページ (data-quality, methodology, search 等) 用の汎用カード。
  * id は path-slug (例: "home", "data-quality", "methodology")。
  * 2026-05-18: OGP 自動生成完全版で追加、全 ~302 ページ自動配置のため。
+ * 2026-12: 本文から件数を外した（手書きの「133 系列・61 本」が実数と大きくずれていたため。
+ * 件数は TOP・フッター・/cite が catalog から出している）。
  */
 export function defaultCard(id: string): OgCard {
   return {
     badge: "EIC Data",
     title: "日本のエネルギーと金融の引用インフラ",
-    body: "エネルギー・金融・マクロ経済の引用可能データ基盤。catalog 133 系列 + Insight 61 本 + 用語集 50 項目。",
+    body: "エネルギー・金融・マクロ経済の引用可能データ基盤。系列ごとに一次出典とライセンスを明記。",
     meta: id === "home" ? "data.eic-jp.org" : `data.eic-jp.org/${id}`,
   };
 }
@@ -90,6 +92,16 @@ const PAGE_OG_CARDS = new Map<string, OgCard>([
       body: "JEPX スポット・エリアプライス・容量市場・需給調整市場・インバランス・非化石証書を、俯瞰から各論へ 5 章で読む。",
       // 右下に data.eic-jp.org が常時入るので、左下はパスではなく中身の要約を出す
       meta: "5 章・教材 14 本 ／ CC BY 4.0",
+    },
+  ],
+  [
+    // 英語ページ /en（2026-12）。英語の読者向けなので日本語を混ぜない（og-card.test.ts で確認）
+    "en",
+    {
+      badge: "🌐 English",
+      title: "Japan power market data, free and citable",
+      body: "JEPX day-ahead prices for all nine areas, balancing and capacity market results, fuel, and FX — every series with its primary source and license.",
+      meta: "Free · No sign-up · CSV and JSON API",
     },
   ],
 ]);
