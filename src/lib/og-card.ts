@@ -104,6 +104,26 @@ const PAGE_OG_CARDS = new Map<string, OgCard>([
       meta: "Free · No sign-up · CSV and JSON API",
     },
   ],
+  [
+    // 英語の系列一覧 /en/catalog（2026-12 第 2 段階）。件数は辞書で変わるのでカードに書かない
+    "en-catalog",
+    {
+      badge: "🌐 English",
+      title: "Japan power market series, with English names",
+      body: "JEPX prices and spreads for all nine areas, balancing market prices, capacity market and LTDA results, non-fossil certificates, generation, fuel, and FX.",
+      meta: "Free · No sign-up · Full-history charts",
+    },
+  ],
+  [
+    // 英語の用語集 /en/glossary（2026-12 第 2 段階）
+    "en-glossary",
+    {
+      badge: "🌐 English",
+      title: "Japan power market glossary",
+      body: "JEPX and area prices, market splitting, the balancing market from FCR to RR-FIT, the capacity market, the LTDA, and non-fossil certificates — in plain English.",
+      meta: "With the Japanese terms used on the site",
+    },
+  ],
 ]);
 
 export function pageCard(id: string): OgCard | null {

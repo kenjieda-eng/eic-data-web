@@ -2,16 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
 import Container from "@/components/Container";
-import { canonicalDomain, fetchCatalog, type Indicator } from "@/lib/catalog";
+import EnSeriesTable from "@/components/EnSeriesTable";
+import { canonicalDomain, fetchCatalog } from "@/lib/catalog";
 import { COMPARE_MAX_SERIES } from "@/lib/compare-helpers";
+import { GLOSSARY_EN_TERMS } from "@/lib/glossary-en";
 import { INSIGHTS } from "@/lib/insights";
+import {
+  EN_KEY_SERIES_IDS,
+  SERIES_EN,
+  pickSeriesEnGroups,
+} from "@/lib/series-en";
 
 // 英語ページ /en（D-019 英語版パイロット。2026-07-12 PR #136 で公開）。
-// 2026-12 改訂:
+// 2026-12 改訂（英語対応 第 1 段階）:
 // - 系列数・ドメイン数・Insight 本数を catalog / INSIGHTS から出す（手書きの件数が古くなっていたため）
-// - 主要系列の英語名つき一覧 KEY_SERIES を追加（系列 id は catalog-ids.test.ts が fixture と照合する）
+// - 主要系列の英語名つき一覧を追加
 // - 「単位も英語」という誤った説明を直し、日本語のページで出会う用語の対訳 JA_TERMS を追加
 // - hreflang（ja / en / x-default）と英語の OG・X カード（/api/og/page/en）を設定
+// 2026-12 第 2 段階: 主要系列の英語名は辞書 src/lib/series-en.ts に移し（/en/catalog と共用）、
+// 表は EnSeriesTable で描く。英語の系列一覧 /en/catalog と用語集 /en/glossary へ案内する。
 // 英文は AI で下書きし、編集担当が確認したもの。2026-07 版の原稿は docs/en-landing-copy-2026-07-12.md。
 
 const LINK_CLASS = "text-sky-700 underline hover:text-sky-800";
@@ -52,91 +61,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-interface KeySeries {
-  group: string;
-  id: string;
-  label: string;
-  unit: string;
-}
-
-// 主要系列（英語名つき）。id は catalog-ids.test.ts（SCANNED_CONSTS）が catalog の fixture と照合する。
-// 照合は配列内の「小文字・数字・ハイフンだけの文字列」を id とみなすので、id 以外の文字列をその形にしない。
-const KEY_SERIES: KeySeries[] = [
-  {
-    group: "JEPX day-ahead market",
-    id: "jepx-spot-system",
-    label: "System price, daily average (48 slots of 30 minutes)",
-    unit: "JPY/kWh",
-  },
-  {
-    group: "JEPX day-ahead market",
-    id: "jepx-spot-tokyo",
-    label: "Tokyo area price, daily average",
-    unit: "JPY/kWh",
-  },
-  {
-    group: "JEPX day-ahead market",
-    id: "jepx-spot-kyushu",
-    label: "Kyushu area price, daily average",
-    unit: "JPY/kWh",
-  },
-  {
-    group: "JEPX day-ahead market",
-    id: "jepx-spread-top8-system",
-    label:
-      "Daily spread of the system price: average of the 8 highest slots minus the 8 lowest (a 4-hour charge/discharge window)",
-    unit: "JPY/kWh",
-  },
-  {
-    group: "Balancing market (EPRX)",
-    id: "balancing-price-monthly-primary",
-    label: "Primary reserve (FCR): average awarded price by month, all resources",
-    unit: "JPY/ΔkW per 30 min",
-  },
-  {
-    group: "Balancing market (EPRX)",
-    id: "balancing-price-monthly-primary-battery",
-    label: "Primary reserve (FCR): average awarded price by month, batteries",
-    unit: "JPY/ΔkW per 30 min",
-  },
-  {
-    group: "Balancing market (EPRX)",
-    id: "balancing-price-monthly-composite",
-    label: "Composite product: average awarded price by month",
-    unit: "JPY/ΔkW per 30 min",
-  },
-  {
-    group: "Capacity market (OCCTO)",
-    id: "capacity-main-auction-price-national",
-    label: "Main auction clearing price, national weighted average (by delivery year)",
-    unit: "JPY/kW",
-  },
-  {
-    group: "LTDA — Long-Term Decarbonized Capacity Auction (OCCTO)",
-    id: "ltdc-awarded-total",
-    label: "Awarded capacity, all resources — decarbonized and LNG-fired (by auction year)",
-    unit: "kW",
-  },
-  {
-    group: "LTDA — Long-Term Decarbonized Capacity Auction (OCCTO)",
-    id: "ltdc-awarded-battery",
-    label: "Awarded capacity, battery storage (by auction year)",
-    unit: "kW",
-  },
-  {
-    group: "Fuel and FX",
-    id: "fuel-lng-jp-cif",
-    label: "Japan LNG import price, CIF (World Bank)",
-    unit: "USD/MMBtu",
-  },
-  {
-    group: "Fuel and FX",
-    id: "fx-usdjpy-monthly-avg",
-    label: "USD/JPY, monthly average (Bank of Japan)",
-    unit: "JPY per USD",
-  },
-];
-
 // 日本語のページで出会う用語の対訳（用語は docs の英訳表に合わせる）。
 const JA_TERMS: { ja: string; en: string }[] = [
   { ja: "名称・単位・頻度", en: "name, unit, frequency" },
@@ -147,7 +71,7 @@ const JA_TERMS: { ja: string; en: string }[] = [
   { ja: "年度", en: "fiscal year, April–March (FY2025 = April 2025–March 2026)" },
   { ja: "エリアプライス", en: "area price (JEPX)" },
   { ja: "需給調整市場", en: "balancing market" },
-  { ja: "一次調整力", en: "primary reserve (FCR)" },
+  { ja: "一次調整力", en: "primary balancing capacity (FCR)" },
   { ja: "容量市場", en: "capacity market" },
   {
     ja: "長期脱炭素電源オークション",
@@ -155,41 +79,6 @@ const JA_TERMS: { ja: string; en: string }[] = [
   },
   { ja: "蓄電池", en: "battery storage" },
 ];
-
-const FREQUENCY_EN: Record<string, string> = {
-  daily: "Daily",
-  monthly: "Monthly",
-  annual: "Annual",
-};
-
-/** 期間の端点の表示。月次は年月、4 月 1 日始まりの年次は年度（FY）、それ以外は日付。 */
-function formatPoint(date: string, frequency: string): string {
-  if (frequency === "monthly") return date.slice(0, 7);
-  if (frequency === "annual") {
-    return date.slice(5, 10) === "04-01"
-      ? `FY${date.slice(0, 4)}`
-      : date.slice(0, 4);
-  }
-  return date.slice(0, 10);
-}
-
-function formatRange(ind: Indicator): string {
-  if (!ind.observation_cutoff) return "—";
-  const end = formatPoint(ind.observation_cutoff, ind.frequency);
-  if (!ind.backfill_start) return `to ${end}`;
-  return `${formatPoint(ind.backfill_start, ind.frequency)} – ${end}`;
-}
-
-/** KEY_SERIES を並び順のまま group ごとに束ねる。 */
-function groupKeySeries(): { group: string; items: KeySeries[] }[] {
-  const out: { group: string; items: KeySeries[] }[] = [];
-  for (const s of KEY_SERIES) {
-    const last = out[out.length - 1];
-    if (last && last.group === s.group) last.items.push(s);
-    else out.push({ group: s.group, items: [s] });
-  }
-  return out;
-}
 
 export default async function EnLandingPage() {
   const catalog = await fetchCatalog();
@@ -236,10 +125,11 @@ export default async function EnLandingPage() {
             JEPX day-ahead prices for all nine
             areas, balancing market (EPRX) results, capacity market and Long-Term
             Decarbonized Capacity Auction (LTDA) results (OCCTO), and generation
-            statistics (METI). Around it: fuel import prices (LNG, crude oil,
-            coal), FX and JGB yields, regional weather (JMA), the major power
-            utilities&apos; financial results, technology cost benchmarks (NREL
-            ATB), EU ETS, and international comparisons (Ember).
+            statistics (METI). Around it: international fuel prices (LNG,
+            natural gas, crude oil, coal; World Bank), FX and JGB yields, regional
+            weather (JMA), the major power utilities&apos; financial results,
+            technology cost benchmarks (NREL ATB), EU ETS, and international
+            comparisons (Ember).
           </li>
           <li>
             <strong>Series pages</strong> (
@@ -249,6 +139,18 @@ export default async function EnLandingPage() {
             , in Japanese): an interactive chart of the full history, summary
             statistics, and metadata — source, license, frequency, unit, and
             notes.
+          </li>
+          <li>
+            <strong>English pages</strong>: {SERIES_EN.size} key series with
+            English names (
+            <Link href="/en/catalog" className={LINK_CLASS}>
+              /en/catalog
+            </Link>
+            ) and a glossary of {GLOSSARY_EN_TERMS.length} power market terms (
+            <Link href="/en/glossary" className={LINK_CLASS}>
+              /en/glossary
+            </Link>
+            ).
           </li>
           <li>
             <strong>{INSIGHTS.length} data-driven analyses</strong>{" "}
@@ -279,70 +181,22 @@ export default async function EnLandingPage() {
           page (in Japanese) with its chart and metadata. The data ranges update
           automatically.
         </p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-sm leading-6">
-            <thead>
-              <tr className="border-b border-slate-300 text-left text-slate-600">
-                <th scope="col" className="py-2 pr-4 font-semibold">
-                  Series
-                </th>
-                <th scope="col" className="py-2 pr-4 font-semibold">
-                  Unit
-                </th>
-                <th scope="col" className="py-2 pr-4 font-semibold">
-                  Frequency
-                </th>
-                <th scope="col" className="py-2 font-semibold">
-                  Data range
-                </th>
-              </tr>
-            </thead>
-            {groupKeySeries().map(({ group, items }) => (
-              <tbody key={group}>
-                <tr>
-                  <th
-                    scope="rowgroup"
-                    colSpan={4}
-                    className="pt-5 pb-1 text-left font-semibold text-ink"
-                  >
-                    {group}
-                  </th>
-                </tr>
-                {items.map((s) => {
-                  const ind = byId.get(s.id);
-                  return (
-                    <tr key={s.id} className="border-t border-slate-200 align-top">
-                      <td className="py-2 pr-4">
-                        <Link href={`/catalog/${s.id}`} className={LINK_CLASS}>
-                          {s.label}
-                        </Link>
-                        {ind?.name && (
-                          <span lang="ja" className="block text-xs text-slate-500">
-                            {ind.name}
-                          </span>
-                        )}
-                        <code className="block font-mono text-xs text-slate-500">
-                          {s.id}
-                        </code>
-                      </td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{s.unit}</td>
-                      <td className="py-2 pr-4">
-                        {ind ? (FREQUENCY_EN[ind.frequency] ?? ind.frequency) : "—"}
-                      </td>
-                      <td className="py-2 whitespace-nowrap tabular-nums">
-                        {ind ? formatRange(ind) : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            ))}
-          </table>
-        </div>
+        <EnSeriesTable
+          groups={pickSeriesEnGroups(EN_KEY_SERIES_IDS)}
+          indicators={byId}
+        />
         <p className="mt-3 text-sm text-slate-600">
           JPY/ΔkW per 30 min is the price of holding 1 kW of balancing capacity
           (ΔkW) for one 30-minute slot. FY is Japan&apos;s fiscal year, April–March
           (FY2025 = April 2025–March 2026).
+        </p>
+        <p className="mt-3">
+          All {SERIES_EN.size} series with English names — every JEPX area,
+          every balancing market product, and more — are on the{" "}
+          <Link href="/en/catalog" className={LINK_CLASS}>
+            English series list
+          </Link>
+          .
         </p>
 
         <h2 className={H2_CLASS}>Japanese terms you will see</h2>
@@ -356,6 +210,13 @@ export default async function EnLandingPage() {
             </Fragment>
           ))}
         </dl>
+        <p className="mt-3 text-sm">
+          More market terms are explained in the{" "}
+          <Link href="/en/glossary" className={LINK_CLASS}>
+            glossary
+          </Link>
+          .
+        </p>
 
         <h2 className={H2_CLASS}>How to cite</h2>
         <p>
@@ -378,7 +239,8 @@ export default async function EnLandingPage() {
         <p className="mt-3">
           Licenses: our own text — articles and explanations — is licensed under{" "}
           <strong>CC BY 4.0</strong>. Each data series follows its source&apos;s
-          terms, and series under JEPX, OCCTO, or EPRX terms are not CC BY.
+          terms, and series under a provider&apos;s own terms (JEPX, OCCTO,
+          EPRX, JMA, METI, the Bank of Japan, and others) are not CC BY.
           Check <span lang="ja">ライセンス</span> (license) on each series page;
           section 9 of the{" "}
           <Link href="/methodology#methodology-sec-9" className={LINK_CLASS}>
@@ -387,7 +249,9 @@ export default async function EnLandingPage() {
           (in Japanese) explains each license.
         </p>
 
-        <h2 className={H2_CLASS}>Data access</h2>
+        <h2 id="data-access" className={`scroll-mt-4 ${H2_CLASS}`}>
+          Data access
+        </h2>
         <p>Everything is free. No sign-up or API key is needed.</p>
         <ul className="mt-3 list-disc list-outside pl-5 space-y-2">
           <li>

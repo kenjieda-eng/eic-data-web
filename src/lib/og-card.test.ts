@@ -107,6 +107,14 @@ describe("pageCard", () => {
     const all = `${c?.badge} ${c?.title} ${c?.body} ${c?.meta}`;
     expect(all).not.toMatch(/[\u3040-\u30ff\u3400-\u9fff]/);
   });
+  it("returns English cards for en-catalog and en-glossary (no Japanese text)", () => {
+    for (const id of ["en-catalog", "en-glossary"]) {
+      const c = pageCard(id);
+      expect(c, id).not.toBeNull();
+      const all = `${c?.badge} ${c?.title} ${c?.body} ${c?.meta}`;
+      expect(all, id).not.toMatch(/[\u3040-\u30ff\u3400-\u9fff]/);
+    }
+  });
   it("returns null for unregistered ids (route → 404)", () => {
     expect(pageCard("not-registered")).toBeNull();
     expect(pageCard("")).toBeNull();

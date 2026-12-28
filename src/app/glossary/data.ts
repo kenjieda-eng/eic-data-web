@@ -425,7 +425,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     slug: "occto",
     name: "OCCTO（電力広域的運営推進機関）",
     description:
-      "Organization for Cross-regional Coordination of Transmission Operators, Japan。2015 年 4 月設立の認可法人で、全国の電力需給・系統運用を広域調整する。主要業務は ① 容量市場の運営（メインオークション・追加オークション）② 需給調整市場の運営（一次〜三次調整力）③ 連系線利用ルール策定 ④ 広域系統長期方針の策定。電力自由化（2016 年）以降の市場運営の中核組織で、[[capacity-market]] [[main-auction]] [[imbalance]] [[grid-constraint]] の制度的基盤を支える。Insight #61 の容量市場データソース。",
+      "Organization for Cross-regional Coordination of Transmission Operators, Japan。2015 年 4 月設立の認可法人で、全国の電力需給・系統運用を広域調整する。主要業務は ① 容量市場の運営（メインオークション・追加オークション・長期脱炭素電源オークション）② 連系線利用ルール策定 ③ 広域系統長期方針の策定。需給調整市場（一次〜三次調整力）の運営は OCCTO ではなく、一般送配電事業者 9 社が設立した電力需給調整力取引所（EPRX）が担う。電力自由化（2016 年）以降の市場運営の中核組織で、[[capacity-market]] [[main-auction]] [[imbalance]] [[grid-constraint]] の制度的基盤を支える。Insight #61 の容量市場データソース。",
     category: "regulation",
   },
   {
