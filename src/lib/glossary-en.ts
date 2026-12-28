@@ -1,7 +1,8 @@
 /**
  * 英語の用語集 /en/glossary のデータ（2026-12 英語対応 第 2 段階）。
  *
- * - 英語の用語は英訳表（JEPX・EPRX・OCCTO・資源エネルギー庁の英語の公式名）に合わせる。
+ * - 英語の用語は英訳表（JEPX・EPRX・OCCTO・資源エネルギー庁の英語の公式名）に合わせる。需給調整市場の商品名は
+ *   EPRX の英語ページの表記（2026-12-28 に確認）。容量拠出金は公式の英語名が見当たらないので直訳。
  * - 説明は日本語の用語集（src/app/glossary/data.ts）と同じ内容の範囲で短く書く。
  *   すぐ古くなる数値（約定価格など）は書かない。
  * - jaSlug は日本語の用語集のエントリ（/glossary/<slug>）、related は英語名の辞書
@@ -153,7 +154,7 @@ export const GLOSSARY_EN_SECTIONS: GlossaryEnSection[] = [
         term: "Balancing market",
         ja: "需給調整市場",
         definition:
-          "The nationwide market in which the TSOs procure balancing capacity (ΔkW) to control frequency and keep supply and demand in balance. It opened in April 2021 with tertiary reserve 2; all products have been traded since FY2024.",
+          "The nationwide market in which the TSOs procure balancing capacity (ΔkW) to control frequency and keep supply and demand in balance; EPRX calls it the supply and demand balancing market. It opened in April 2021 with tertiary balancing capacity 2; all products have been traded since FY2024.",
         jaSlug: "balancing-market",
         related: ["balancing-price-monthly-primary", "balancing-price-monthly-composite"],
       },
@@ -162,7 +163,7 @@ export const GLOSSARY_EN_SECTIONS: GlossaryEnSection[] = [
         term: "EPRX (Electric Power Reserve Exchange)",
         ja: "電力需給調整力取引所",
         definition:
-          "The organization that runs trading in the balancing market and publishes its results, including the annual and half-year summaries that EIC Data's balancing series are taken from.",
+          "The organization, set up by nine of Japan's TSOs, that runs trading in the balancing market and publishes its results, including the annual and half-year summaries that EIC Data's balancing series are taken from.",
       },
       {
         slug: "delta-kw",
@@ -172,11 +173,11 @@ export const GLOSSARY_EN_SECTIONS: GlossaryEnSection[] = [
           "Capacity kept available so that output can be raised or lowered on instruction; it is what the balancing market buys. Prices are quoted in JPY per ΔkW per 30-minute slot.",
       },
       {
-        slug: "reserve-products",
-        term: "Reserve products: FCR, S-FRR, FRR, RR, RR-FIT",
+        slug: "balancing-products",
+        term: "Balancing products: FCR, S-FRR, FRR, RR, RR-FIT",
         ja: "一次調整力・二次調整力①・二次調整力②・三次調整力①・三次調整力②",
         definition:
-          "The balancing market's products, from fastest to slowest response: primary reserve (FCR), secondary reserve 1 (S-FRR), secondary reserve 2 (FRR), tertiary reserve 1 (RR), and tertiary reserve 2 (RR-FIT), which covers forecast errors of FIT solar and wind.",
+          "The balancing market's products, from fastest to slowest response, as EPRX names them in English: primary balancing capacity (FCR, Frequency Containment Reserve), secondary balancing capacity 1 (S-FRR, Synchronized Frequency Restoration Reserve), secondary balancing capacity 2 (FRR, Frequency Restoration Reserve), tertiary balancing capacity 1 (RR, Replacement Reserve), and tertiary balancing capacity 2 (RR-FIT), which covers forecast errors of FIT solar and wind.",
         jaSlug: "freq-control",
         related: ["balancing-price-monthly-primary", "balancing-price-monthly-tertiary-2"],
       },
@@ -185,7 +186,7 @@ export const GLOSSARY_EN_SECTIONS: GlossaryEnSection[] = [
         term: "Composite product",
         ja: "複合商品（複合市場商品）",
         definition:
-          "A product in which one offer can cover several reserve types at once (primary reserve, secondary reserves 1 and 2, and tertiary reserve 1). From FY2026, EPRX's reports call it the composite market product.",
+          "A product in which one offer can cover several products at once (primary, secondary 1, secondary 2, and tertiary 1 balancing capacity). From FY2026, EPRX's reports call it the composite market product.",
         related: ["balancing-price-monthly-composite"],
       },
       {
@@ -240,7 +241,7 @@ export const GLOSSARY_EN_SECTIONS: GlossaryEnSection[] = [
         term: "Capacity contribution",
         ja: "容量拠出金",
         definition:
-          "The payment that retailers and TSOs make to OCCTO for the capacity secured in the capacity market. Retailers pass it on to customers through electricity rates.",
+          "The payment that retailers and TSOs make to OCCTO for the capacity secured in the capacity market. Retailers pass it on to customers through electricity rates. The English name is EIC Data's own translation.",
         jaSlug: "capacity-payment",
       },
       {

@@ -51,12 +51,16 @@ export default function EnSeriesTable({
                 colSpan={4}
                 className="scroll-mt-4 pt-5 pb-1 text-left font-semibold text-ink"
               >
-                {g.title}
-                {g.note && (
-                  <span className="mt-0.5 block text-xs font-normal leading-5 text-slate-600">
-                    {g.note}
-                  </span>
-                )}
+                {/* 表は横にスクロールする（min-w 640px）ので、見出しと注記は画面の幅で折り返し、
+                    スクロールしても左に留まるようにする（スマホで注記を読み切れなかったため。2026-12-28） */}
+                <span className="sticky left-0 block max-w-[calc(100vw-3rem)] md:max-w-none">
+                  {g.title}
+                  {g.note && (
+                    <span className="mt-0.5 block text-xs font-normal leading-5 text-slate-600">
+                      {g.note}
+                    </span>
+                  )}
+                </span>
               </th>
             </tr>
             {g.series.map((s) => {

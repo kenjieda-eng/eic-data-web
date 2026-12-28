@@ -71,7 +71,7 @@ const JA_TERMS: { ja: string; en: string }[] = [
   { ja: "年度", en: "fiscal year, April–March (FY2025 = April 2025–March 2026)" },
   { ja: "エリアプライス", en: "area price (JEPX)" },
   { ja: "需給調整市場", en: "balancing market" },
-  { ja: "一次調整力", en: "primary reserve (FCR)" },
+  { ja: "一次調整力", en: "primary balancing capacity (FCR)" },
   { ja: "容量市場", en: "capacity market" },
   {
     ja: "長期脱炭素電源オークション",

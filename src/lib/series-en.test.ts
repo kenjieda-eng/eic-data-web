@@ -69,7 +69,7 @@ describe("EN_KEY_SERIES_IDS / pickSeriesEnGroups", () => {
   });
 
   it("labels a series with its group's short name", () => {
-    expect(seriesEnLabel("ltdc-awarded-battery")).toBe("LTDA: Awarded capacity, battery storage");
+    expect(seriesEnLabel("ltdc-awarded-battery")).toBe("LTDA capacity: Battery storage");
     expect(seriesEnLabel("this-series-does-not-exist")).toBeUndefined();
   });
 });

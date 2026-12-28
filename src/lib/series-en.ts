@@ -5,7 +5,8 @@
  *   catalog の JSON は Vercel のデータキャッシュの上限に近いため）。
  * - 系列 id は catalog-ids.test.ts が catalog の fixture と照合し、series-en.test.ts が
  *   重複・日本語の混入・件数を確かめる。
- * - 用語は英訳表（JEPX・EPRX・OCCTO・資源エネルギー庁の英語の公式名）に合わせる。
+ * - 用語は英訳表（JEPX・EPRX・OCCTO・資源エネルギー庁の英語の公式名）に合わせる。需給調整市場の商品名は
+ *   EPRX の英語ページの表記（Primary balancing capacity など。2026-12-28 に確認）。
  *   単位は JPY/kWh などで書き、¥ は使わない。
  * - 名前はグループの見出し・注記と合わせて読む前提で短くする。
  */
@@ -45,13 +46,13 @@ const JEPX_AREAS: [slug: string, name: string][] = [
 
 const BALANCING_UNIT = "JPY/ΔkW per 30 min";
 
-/** 需給調整市場の商品（速い順）。id の末尾と英語名 */
+/** 需給調整市場の商品（速い順）。id の末尾と英語名（EPRX の英語ページの表記。複合商品は EPRX の英語ページになく直訳） */
 const BALANCING_PRODUCTS: [suffix: string, name: string][] = [
-  ["primary", "Primary reserve (FCR)"],
-  ["secondary-1", "Secondary reserve 1 (S-FRR)"],
-  ["secondary-2", "Secondary reserve 2 (FRR)"],
-  ["tertiary-1", "Tertiary reserve 1 (RR)"],
-  ["tertiary-2", "Tertiary reserve 2 (RR-FIT)"],
+  ["primary", "Primary balancing capacity (FCR)"],
+  ["secondary-1", "Secondary balancing capacity 1 (S-FRR)"],
+  ["secondary-2", "Secondary balancing capacity 2 (FRR)"],
+  ["tertiary-1", "Tertiary balancing capacity 1 (RR)"],
+  ["tertiary-2", "Tertiary balancing capacity 2 (RR-FIT)"],
   ["composite", "Composite product"],
 ];
 
@@ -128,40 +129,50 @@ export const SERIES_EN_GROUPS: SeriesEnGroup[] = [
       },
     ],
   },
+  // 長期脱炭素電源オークションは落札容量と年額で 2 つに分ける（注記がそれぞれの行にだけ当たるように。
+  // /en の主要系列の表は落札容量だけを出す）
   {
-    slug: "ltda",
-    title: "Long-Term Decarbonized Capacity Auction (LTDA, OCCTO): results by auction year",
-    short: "LTDA",
-    note: "Annual prices per kW are the total contract value divided by awarded capacity, i.e. a capacity-weighted average across awarded resources (prices of individual resources are not published).",
+    slug: "ltda-capacity",
+    title: "Long-Term Decarbonized Capacity Auction (LTDA, OCCTO): awarded capacity by auction year",
+    short: "LTDA capacity",
+    note: "Results of each auction round, by the fiscal year of bidding. The total is decarbonized resources plus LNG-fired plants.",
     series: [
       {
         id: "ltdc-awarded-total",
-        name: "Awarded capacity, total (decarbonized and LNG-fired)",
+        name: "Total (decarbonized and LNG-fired)",
         unit: "kW",
       },
       {
         id: "ltdc-awarded-decarbon",
-        name: "Awarded capacity, decarbonized resources",
+        name: "Decarbonized resources",
         unit: "kW",
       },
       {
         id: "ltdc-awarded-battery",
-        name: "Awarded capacity, battery storage",
+        name: "Battery storage",
         unit: "kW",
       },
       {
         id: "ltdc-awarded-lng",
-        name: "Awarded capacity, LNG-fired",
+        name: "LNG-fired",
         unit: "kW",
       },
+    ],
+  },
+  {
+    slug: "ltda-prices",
+    title: "Long-Term Decarbonized Capacity Auction (LTDA, OCCTO): annual price per kW by auction year",
+    short: "LTDA prices",
+    note: "Total contract value divided by awarded capacity: a capacity-weighted average across awarded resources (prices of individual resources are not published). Not the auction's price cap.",
+    series: [
       {
         id: "ltdc-weighted-avg-annual-price-decarbon",
-        name: "Annual price per kW, decarbonized resources",
+        name: "Decarbonized resources",
         unit: "JPY/kW/year",
       },
       {
         id: "ltdc-weighted-avg-annual-price-lng",
-        name: "Annual price per kW, LNG-fired",
+        name: "LNG-fired",
         unit: "JPY/kW/year",
       },
     ],

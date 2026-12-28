@@ -7,7 +7,7 @@ import { SERIES_EN, SERIES_EN_GROUPS } from "@/lib/series-en";
 
 // 英語の系列一覧 /en/catalog（2026-12 英語対応 第 2 段階）。
 // 主要系列の英語名は src/lib/series-en.ts の辞書。日本語のカタログ（/catalog）と同じ内容ではないので
-// hreflang の対は出さない（canonical だけ）。英文は AI で下書きし、編集担当が確認したもの。
+// hreflang の対は出さない（canonical だけ）。英文は AI で下書きし、AI が確認したもの（2026-12-28）。末尾の注記もそのとおりに書く。
 
 const LINK_CLASS = "text-sky-700 underline hover:text-sky-800";
 const TITLE =
@@ -110,9 +110,8 @@ export default async function EnCatalogPage() {
           on the series page.
         </p>
         <p className="mt-3 text-sm text-slate-600">
-          The English on this page was drafted with AI assistance and checked by
-          the editor. If it differs from the Japanese pages, the Japanese pages
-          prevail.
+          The English on this page was drafted and checked with AI assistance.
+          If it differs from the Japanese pages, the Japanese pages prevail.
         </p>
       </article>
     </Container>
