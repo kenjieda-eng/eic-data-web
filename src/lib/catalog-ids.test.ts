@@ -2,9 +2,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { GLOSSARY_EN_TERMS } from "./glossary-en";
 import { extractSeriesIds } from "./insight-series-map";
 import { KNOWN_STALE } from "./known-stale";
 import { MORNING_SUMMARIES } from "./morning-summary-data";
+import { SERIES_EN_GROUPS } from "./series-en";
 import { JEPX_9_REGION_IDS, WATCH_KPIS } from "./watch-data";
 
 // catalog 系列 id 参照の常設ガード（案A: スナップショット照合）。
@@ -200,8 +202,6 @@ export function extractConstArrayIds(source: string, constName: string): string[
 const SCANNED_CONSTS: { file: string; constName: string; min: number }[] = [
   // TOP ページの主要指標 12 系列（/catalog/<id> へのリンクとスパークラインを描く）
   { file: "app/page.tsx", constName: "KEY_INDICATORS", min: 12 },
-  // 英語ページ /en の主要系列表 12 系列（英語名つきで /catalog/<id> へリンク）
-  { file: "app/en/page.tsx", constName: "KEY_SERIES", min: 12 },
   // 需給調整市場ページ: 6 商品 × (約定価格 / 不足率)
   { file: "app/markets/balancing/page.tsx", constName: "PRODUCT_IDS", min: 6 },
   { file: "app/markets/balancing/page.tsx", constName: "SHORTAGE_IDS", min: 6 },
@@ -236,6 +236,17 @@ function collectHardcodedRefs(): {
   }
   for (const id of Object.keys(KNOWN_STALE)) {
     refs.push({ where: "lib/known-stale.ts KNOWN_STALE", kind: "hardcoded", id });
+  }
+  // 英語ページ（/en・/en/catalog）の系列の英語名の辞書と、英語の用語集の関連系列（2026-12）
+  for (const g of SERIES_EN_GROUPS) {
+    for (const s of g.series) {
+      refs.push({ where: `lib/series-en.ts SERIES_EN_GROUPS[${g.slug}]`, kind: "hardcoded", id: s.id });
+    }
+  }
+  for (const t of GLOSSARY_EN_TERMS) {
+    for (const id of t.related ?? []) {
+      refs.push({ where: `lib/glossary-en.ts GLOSSARY_EN_TERMS[${t.slug}].related`, kind: "hardcoded", id });
+    }
   }
   for (const [date, summary] of Object.entries(MORNING_SUMMARIES)) {
     for (const line of summary.lines) {
