@@ -8,14 +8,16 @@
  *   eic-data-all-<YYYY-MM-DD>.zip（日付は catalog の generated_at）
  *     ├── README.md           (使い方 + ライセンスの範囲 + 引用方法)
  *     ├── LICENSE.txt          (ライセンスの範囲: 当センターの編集物は CC BY 4.0、各系列は license 欄の規約)
- *     ├── catalog.json         (全件メタデータ、D-011 schema)
+ *     ├── catalog.json         (全件メタデータ。schema の版は catalog の schema 欄)
  *     ├── manifest.csv         (id,name,domain,frequency,unit,source_name,source_url,license,observation_cutoff の一覧表)
  *     ├── errors.json          (取得に失敗した系列があるときだけ)
  *     └── csv/
  *         ├── <id>.csv         (pipeline の data/processed の CSV そのまま。列は date,indicator_id,region,value,source_url)
  *         └── ... (取得に成功した系列のみ)
  *
- * Cache: ISR 24 時間 (revalidate = 86400)、初回生成のみ重い (全系列を並列 fetch)
+ * Cache: ISR。再生成の間隔は 1 時間（build の出力の Revalidate は 1h）。このファイルの revalidate は 86400 だが、
+ * fetchCatalog（src/lib/catalog.ts）の fetch が revalidate: 3600 で、ルート全体には短いほうが効く。
+ * 各 CSV の fetch のキャッシュは 86400 のまま。初回生成のみ重い (全系列を並列 fetch)
  *
  * 2026-12: README・LICENSE の記述を実物に合わせた（CSV の列は 5 列。データ系列は一律 CC BY 4.0 ではなく、
  * 方法論 §9 のとおり各系列の license 欄の規約に従う）。
@@ -79,7 +81,7 @@ function buildReadme(catalog: { indicator_count: number; generated_at: string; s
 
 ## 含まれるファイル
 
-- \`catalog.json\` — D-011 schema 準拠の全件メタデータ (${catalog.indicator_count} 系列)
+- \`catalog.json\` — ${catalog.schema} schema 準拠の全件メタデータ (${catalog.indicator_count} 系列)
 - \`manifest.csv\` — 系列一覧表 (id / name / domain / frequency / unit / source_name / source_url / license / observation_cutoff)
 - \`csv/<id>.csv\` — 各系列の時系列。列は date, indicator_id, region, value, source_url（UTF-8、ヘッダ行 1 行）
 - \`LICENSE.txt\` — ライセンスの範囲（下の「ライセンス」と同じ内容）
@@ -108,7 +110,7 @@ unzip eic-data-all.zip -d eic-data
 
 ## 自動更新
 
-毎朝（予定は 8:17 JST）eic-data-pipeline (GitHub Actions) で自動更新、ZIP は ISR 24 時間で再生成。
+毎朝（予定は 8:17 JST）eic-data-pipeline (GitHub Actions) で自動更新、ZIP は定期的に再生成。
 朝刊サマリーは <https://data.eic-jp.org/today> で 5 系列横断の解説付きで公開中。
 `;
 }
@@ -118,7 +120,7 @@ Copyright (c) 2026 一般社団法人エネルギー情報センター (Energy I
 
 Scope of licenses in this bundle
 
-1. Editorial works by the Energy Information Center (this README and the
+1. Editorial works by the Energy Information Center (README.md and the
    metadata in catalog.json and manifest.csv) are licensed under a Creative
    Commons Attribution 4.0 International License (CC BY 4.0).
    To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/
