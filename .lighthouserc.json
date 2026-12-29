@@ -7,6 +7,7 @@
     "  http://localhost:3000/catalog         — 5月〜7月に監査済み・安定",
     "  http://localhost:3000/cite            — 5月〜7月に監査済み・安定",
     "退役 URL の再測定が必要なときは workflow_dispatch + .lighthouserc.day3.json 方式 (Day 3 の全 12 ページ監査と同じ運用) を使う。",
+    "英語ページ (/en・/en/catalog・/en/glossary) は 5 URL 上限を守るため定常監査に入れず、workflow_dispatch + .lighthouserc.en.json で測る (2026-12-29 追加)。",
     "本ファイルは scripts/lighthouse-5url-check.ts が JSON.parse で読むため // コメント不可。履歴はこの _comment キーに残す (lhci は ci キーのみ参照)。"
   ],
   "ci": {

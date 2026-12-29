@@ -1,0 +1,36 @@
+{
+  "_comment": [
+    "英語ページ 3 本の臨時監査用 (2026-12-29 追加)。定常監査 (.lighthouserc.json) は 5 URL 上限 (L-020) のため入れない。",
+    "使い方: gh workflow run lighthouse.yml --ref <ブランチ> -f config=./.lighthouserc.en.json (Lighthouse CI の workflow_dispatch)。",
+    "閾値・numberOfRuns・preset・upload は .lighthouserc.json と同じ。変えるときは両方そろえる。"
+  ],
+  "ci": {
+    "collect": {
+      "startServerCommand": "pnpm start",
+      "url": [
+        "http://localhost:3000/en",
+        "http://localhost:3000/en/catalog",
+        "http://localhost:3000/en/glossary"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["warn", { "minScore": 0.9 }],
+        "categories:accessibility": ["warn", { "minScore": 0.9 }],
+        "categories:best-practices": ["warn", { "minScore": 0.9 }],
+        "categories:seo": ["warn", { "minScore": 0.9 }],
+        "first-contentful-paint": ["warn", { "maxNumericValue": 2000 }],
+        "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
+        "total-blocking-time": ["warn", { "maxNumericValue": 200 }],
+        "cumulative-layout-shift": ["warn", { "maxNumericValue": 0.1 }]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}
