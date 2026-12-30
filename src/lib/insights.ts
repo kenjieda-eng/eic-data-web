@@ -1028,6 +1028,15 @@ export const INSIGHTS: Insight[] = [
     published: "2026-12-28",
     updated: "2026-12-28",
   },
+  {
+    slug: "ltdc-auction-results",
+    title: "長期脱炭素電源オークション 3 回の結果：落札 2,341 万 kW の 4 割が LNG、脱炭素電源の単価は 1.9 倍に",
+    lede: "OCCTO の長期脱炭素電源オークション 3 回（応札年度 2023〜2025 年度）の落札は計 2,341.0 万 kW で、LNG 専焼火力が 1,010.9 万 kW（43%）、原子力が 640.8 万 kW（27%）、蓄電池が 371.3 万 kW（16%）。落札容量 1 kW あたりの年額は、脱炭素電源が 58,250 円 → 68,870 円 → 111,430 円と、第 3 回で第 1 回の 1.9 倍になった。第 3 回の脱炭素電源は 426.1 万 kW で、募集量 500 万 kW に届かなかった。",
+    tags: ["電力", "制度", "容量市場", "長期脱炭素電源オークション", "蓄電池"],
+    sources: ["電力広域的運営推進機関 (OCCTO) 長期脱炭素電源オークション約定結果"],
+    published: "2026-12-30",
+    updated: "2026-12-30",
+  },
 ];
 
 export function getInsightBySlug(slug: string): Insight | undefined {
