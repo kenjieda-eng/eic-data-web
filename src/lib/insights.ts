@@ -1037,6 +1037,15 @@ export const INSIGHTS: Insight[] = [
     published: "2026-12-30",
     updated: "2026-12-30",
   },
+  {
+    slug: "jepx-2026-review",
+    title: "2026 年の JEPX を振り返る：年平均 17.44 円は前年の 1.5 倍、20 円以上の日は 0 日から 121 日に",
+    lede: "JEPX スポットのシステムプライスは、2026 年の平均が 17.44 円/kWh で、2025 年（11.36 円）の 1.5 倍になった。2013 年以降では 2022 年（22.43 円）に次ぐ高さ。日平均が 20 円以上の日は 0 日から 121 日に増えた。1・2 月は前年より安かったが 3 月から上回り、11 月は月平均 28.88 円。東京（20.59 円）と九州（13.46 円）の差は 7.14 円に開いた。",
+    tags: ["電力", "JEPX", "全国", "東京", "九州"],
+    sources: ["JEPX スポット市場"],
+    published: "2027-01-04",
+    updated: "2027-01-04",
+  },
 ];
 
 export function getInsightBySlug(slug: string): Insight | undefined {
